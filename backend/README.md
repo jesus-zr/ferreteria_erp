@@ -17,9 +17,13 @@ API de control de inventario construida con NestJS, TypeScript, PostgreSQL y Typ
 
 TypeORM tiene `synchronize: false` porque el esquema ya existe. Esto evita que el ORM modifique o elimine tablas de forma automática. Las entidades se incorporarán por módulo y deben mapear exactamente los nombres actuales de tablas y columnas.
 
-## Seguridad pendiente
+## Seguridad de credenciales
 
-El usuario administrador incluido en el script SQL usa una contraseña en texto plano. Antes de implementar el inicio de sesión, reemplaza ese valor por un hash de bcrypt y cambia `JWT_SECRET` por un secreto largo y exclusivo del entorno.
+Las contraseñas se almacenan mediante hashes bcrypt con un factor de costo de 12 y nunca se incluyen en las respuestas de la API. La creación de usuarios, el restablecimiento de contraseñas y el seed del administrador generan el hash antes de guardar la credencial.
+
+Por compatibilidad con instalaciones iniciales, el inicio de sesión detecta una contraseña heredada en texto plano y, después de validarla correctamente, la reemplaza inmediatamente por un hash bcrypt. En entornos nuevos, genera o restablece el administrador mediante `npm run seed:admin`.
+
+`JWT_SECRET` debe configurarse en cada entorno con un valor largo, aleatorio y exclusivo. No debe subirse al repositorio ni reutilizarse entre desarrollo y producción.
 
 ## Módulos previstos
 
